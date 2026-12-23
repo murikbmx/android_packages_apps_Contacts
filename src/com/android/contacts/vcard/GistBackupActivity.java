@@ -76,10 +76,14 @@ public class GistBackupActivity extends Activity {
             new VCardComposer.PhotoOptions(720, 200 * 1024);
     private static final int REQUEST_IMPORT = 1;
 
+    private static final String KEY_IMPORTING = "importing";
+
     private final ExecutorService mExecutor = Executors.newSingleThreadExecutor();
     private final Handler mHandler = new Handler(Looper.getMainLooper());
 
     private boolean mImport;
+    // Whether ImportVCardActivity is open
+    private boolean mImporting;
     private AlertDialog mDialog;
 
     /** A failure with a message for the user. */
@@ -95,16 +99,29 @@ public class GistBackupActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         mImport = getIntent().getBooleanExtra(EXTRA_IMPORT, false);
-        if (savedInstanceState == null) {
+        mImporting = savedInstanceState != null
+                && savedInstanceState.getBoolean(KEY_IMPORTING, false);
+        // When recreated there is no dialog and the work was cancelled, so start over. The
+        // import screen still returns its result.
+        if (!mImporting) {
             showInputDialog();
         }
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putBoolean(KEY_IMPORTING, mImporting);
+    }
+
+    @Override
     protected void onDestroy() {
         mExecutor.shutdownNow();
-        if (mDialog != null) {
-            mDialog.dismiss();
+        final AlertDialog dialog = mDialog;
+        // Its dismiss listener must not finish the recreated activity
+        mDialog = null;
+        if (dialog != null) {
+            dialog.dismiss();
         }
         super.onDestroy();
     }
@@ -202,6 +219,7 @@ public class GistBackupActivity extends Activity {
                     return;
                 }
                 if (uri != null) {
+                    mImporting = true;
                     // ImportVCardActivity asks for the account and imports in the background
                     startActivityForResult(new Intent(this, ImportVCardActivity.class)
                             .setData(uri)

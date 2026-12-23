@@ -243,7 +243,11 @@ public class DisplayOptionsPreferenceFragment extends PreferenceFragment
             exportPreference.setOnPreferenceClickListener(this);
         }
 
-        findPreference(KEY_REMOVE_DUPLICATES).setOnPreferenceClickListener(this);
+        // Removed when there are no contacts
+        final Preference duplicatesPreference = findPreference(KEY_REMOVE_DUPLICATES);
+        if (duplicatesPreference != null) {
+            duplicatesPreference.setOnPreferenceClickListener(this);
+        }
 
         final Preference blockedNumbersPreference = findPreference(KEY_BLOCKED_NUMBERS);
         if (blockedNumbersPreference != null) {

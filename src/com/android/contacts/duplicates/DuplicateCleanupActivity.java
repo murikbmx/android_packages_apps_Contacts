@@ -54,9 +54,8 @@ public class DuplicateCleanupActivity extends Activity {
         if (RequestPermissionsActivity.startPermissionActivityIfNeeded(this)) {
             return;
         }
-        if (savedInstanceState == null) {
-            search();
-        }
+        // Also when recreated, the dialogs aren't restored
+        search();
     }
 
     @Override
@@ -203,6 +202,9 @@ public class DuplicateCleanupActivity extends Activity {
     }
 
     private void finishWithMessage(String message) {
+        if (isFinishing() || isDestroyed()) {
+            return;
+        }
         Toast.makeText(this, message, Toast.LENGTH_LONG).show();
         finish();
     }

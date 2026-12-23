@@ -527,12 +527,12 @@
 
         <activity
             android:name=".vcard.GistBackupActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:theme="@style/GistBackupTheme"/>
 
         <activity
             android:name=".duplicates.DuplicateCleanupActivity"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden"
+            android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboardHidden|uiMode"
             android:theme="@style/GistBackupTheme"/>
 
         <activity
